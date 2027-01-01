@@ -60,6 +60,15 @@ zh=(name:China,continent:Asia,flagColors:(red,yellow),leader:(name:'4vW_8@H5vp~F
 
 which are around 55% smaller than the equivalent URL-encoded JSON.
 
+Pass `{ stripEmpty: true }` to omit top-level query parameters whose values are
+falsy (including zero and false), empty arrays, or empty objects. Nested values
+are preserved. By default, only undefined object properties are skipped.
+
+```js
+juri.encodeQString({ page: 0, tags: [], q: "maps" }, { stripEmpty: true });
+// "q=maps"
+```
+
 A dictionary of up to 64 commonly repeated strings (e.g. key names, enum values, or even commonly repeated words) can be passed to the encoder and decoder to compress even further, at the cost of reduced human-readability.
 
 For example,

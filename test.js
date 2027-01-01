@@ -32,7 +32,21 @@ var dict = [ "red", "yellow", "orange", "blue", "green", "white",
 console.log("Original: ", data);
 console.log("Encoded: ", encoded);
 console.log("Decoded: ", decoded);
+// Undefined object properties are omitted, unlike undefined array elements.
+assert.strictEqual(Object.prototype.hasOwnProperty.call(decoded.in.leader, "undef"), false);
+delete data.in.leader.undef;
 assert.deepEqual(data, decoded);
+
+var empty = { foo: {}, bar: [], baz: "", qux: false },
+    options = { stripEmpty: true },
+    mixed = { a: 0, b: null, c: "ok", d: [false], e: { nested: "" }, f: [] };
+
+assert.strictEqual(kramer.encodeQString(empty), "bar=()&baz=''&foo=(:)&qux=--");
+assert.strictEqual(kramer.encodeQString(empty, options), "");
+assert.strictEqual(kramer.encodeQString(empty, { stripEmpty: false }), kramer.encodeQString(empty));
+assert.strictEqual(kramer.encodeQString(mixed, options),
+    kramer.encodeQString({ c: "ok", d: [false], e: { nested: "" } }));
+assert.deepEqual(mixed.f, []);
 console.log(
 	"Compressed to " +
 	Math.round(encoded.length * 10000 / json.length)/100 +

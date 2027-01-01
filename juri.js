@@ -185,7 +185,13 @@ module.exports = function(dictionary) {
 			(parts[1] ? "e" + expSign + decodeInteger(parts[1]) : ""));
 	}
 
-	function encodeCollection (value, qStr) {
+	function isEmptyParam(value) {
+		if(!value) { return true; }
+		if(Array.isArray(value)) { return value.length === 0; }
+		return typeof value === "object" && Object.keys(value).length === 0;
+	}
+
+	function encodeCollection (value, qStr, stripEmpty) {
 		var i, s = [], j, k;
 		if(Array.isArray(value)) {
 			for(i = 0; i < value.length; i++) {
@@ -198,6 +204,7 @@ module.exports = function(dictionary) {
 
 			for(j = 0; j < k.length; j++) {
 				i = k[j];
+				if(stripEmpty && isEmptyParam(value[i])) { continue; }
 				if(typeof value[i] !== "undefined") {
 					s.push(encodeString(i) + (qStr ? "=" : ":") + encode(value[i]));
 				}
@@ -322,7 +329,12 @@ module.exports = function(dictionary) {
 		decodeNumber: decodeNumber,
 		encodeCollection: encodeCollection,
 		decodeCollection: decodeCollection,
-		encodeQString: function (obj) { return encode(obj, true); },
+		encodeQString: function (obj, options) {
+			if(options && options.stripEmpty && obj && typeof obj === "object") {
+				return encodeCollection(obj, true, true);
+			}
+			return encode(obj, true);
+		},
 		decodeQString: function (str) {
 			return decode("(" + str.replace(/=/g, ":").replace(/&/g, ",") + ")");
 		}
